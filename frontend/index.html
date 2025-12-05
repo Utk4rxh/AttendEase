@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#0078d7" />
+    <title>AttendEase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script>
+      // Updated Tailwind config with new colors for a vibrant look
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              // Defining the primary color palette
+              primary: {
+                DEFAULT: "#4f46e5", // Indigo-600
+                dark: "#4338ca", // Indigo-700
+                light: "#eef2ff", // Indigo-50
+              },
+            },
+            animation: {
+              "fade-in": "fadeIn 0.5s ease-in-out",
+              "slide-in": "slideIn 0.3s ease-out",
+              "bounce-in": "bounceIn 0.6s ease-out",
+              "scale-in": "scaleIn 0.2s ease-out",
+            },
+            keyframes: {
+              fadeIn: {
+                "0%": { opacity: "0" },
+                "100%": { opacity: "1" },
+              },
+              slideIn: {
+                "0%": { transform: "translateY(-10px)", opacity: "0" },
+                "100%": { transform: "translateY(0)", opacity: "1" },
+              },
+              bounceIn: {
+                "0%": { transform: "scale(0.3)", opacity: "0" },
+                "50%": { transform: "scale(1.05)" },
+                "70%": { transform: "scale(0.9)" },
+                "100%": { transform: "scale(1)", opacity: "1" },
+              },
+              scaleIn: {
+                "0%": { transform: "scale(0.95)", opacity: "0" },
+                "100%": { transform: "scale(1)", opacity: "1" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="script.css" />
+  </head>
+  <body class="bg-gray-100 min-h-screen">
+    <div
+      id="loginModal"
+      class="fixed inset-0 bg-gray-100 z-50 flex flex-col items-center justify-center animate-fade-in"
+    >
+      <div
+        class="bg-white rounded-xl shadow-2xl p-10 w-full max-w-md animate-bounce-in"
+      >
+        <div class="text-center mb-8">
+          <i class="fas fa-lock text-5xl text-indigo-600 mb-4"></i>
+          <h2 class="text-3xl font-bold text-gray-900">System Login</h2>
+          <p class="text-gray-500">
+            Enter your credentials to access the dashboard.
+          </p>
+        </div>
+        <form id="loginForm">
+          <div class="mb-6">
+            <label
+              for="loginEmail"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Email</label
+            >
+            <input
+              type="email"
+              id="loginEmail"
+              required
+              placeholder="admin@college.edu"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+          <div class="mb-8">
+            <label
+              for="loginPassword"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Password</label
+            >
+            <input
+              type="password"
+              id="loginPassword"
+              required
+              placeholder="••••••••"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors duration-300"
+          >
+            Log In
+          </button>
+        </form>
+        <div class="mt-6 text-center text-sm text-gray-500">
+          <p>Note: This is a simulated login for demonstration purposes.</p>
+        </div>
+      </div>
+    </div>
+    <div id="mainContent" class="hidden">
+      <div class="max-w-7xl mx-auto px-4 py-6">
+        <header
+          class="bg-primary-dark text-white rounded-lg shadow-lg mb-8 overflow-hidden animate-fade-in"
+        >
+          <div
+            class="bg-gradient-to-r from-indigo-600 to-blue-700 p-6 flex justify-between items-center"
+          >
+            <div>
+              <h1 class="text-3xl font-bold mb-1 animate-slide-in">
+                <i class="fas fa-user-check mr-2"></i>AttendEase
+              </h1>
+              <div class="text-indigo-200 text-lg flex items-center gap-3">
+                <span id="currentDate" class="animate-slide-in"></span>
+                <span class="text-sm font-light" id="welcomeMessage"></span>
+              </div>
+            </div>
+            <button
+              id="logoutBtn"
+              class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors hidden"
+            >
+              <i class="fas fa-sign-out-alt mr-2"></i>Log Out
+            </button>
+          </div>
+        </header>
+
+        <nav class="bg-white rounded-lg shadow-lg p-2 mb-8 animate-bounce-in">
+          <div class="flex flex-wrap gap-2">
+            <button
+              class="tab-btn flex-1 min-w-0 px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105 bg-indigo-600 text-white"
+              data-tab="dashboard"
+            >
+              <i class="fas fa-home mr-2"></i
+              ><span class="hidden sm:inline">Dashboard</span>
+            </button>
+            <button
+              class="tab-btn flex-1 min-w-0 px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105 bg-gray-200 text-gray-700 hover:bg-gray-300"
+              data-tab="students"
+            >
+              <i class="fas fa-users mr-2"></i
+              ><span class="hidden sm:inline">Students</span>
+            </button>
+            <button
+              class="tab-btn flex-1 min-w-0 px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105 bg-gray-200 text-gray-700 hover:bg-gray-300"
+              data-tab="departments"
+            >
+              <i class="fas fa-building mr-2"></i
+              ><span class="hidden sm:inline">Departments</span>
+            </button>
+            <button
+              class="tab-btn flex-1 min-w-0 px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105 bg-gray-200 text-gray-700 hover:bg-gray-300"
+              data-tab="attendance"
+            >
+              <i class="fas fa-check-circle mr-2"></i
+              ><span class="hidden sm:inline">Attendance</span>
+            </button>
+            <button
+              class="tab-btn flex-1 min-w-0 px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105 bg-gray-200 text-gray-700 hover:bg-gray-300"
+              data-tab="reports"
+            >
+              <i class="fas fa-chart-bar mr-2"></i
+              ><span class="hidden sm:inline">Reports</span>
+            </button>
+            <button
+              class="tab-btn flex-1 min-w-0 px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105 bg-gray-200 text-gray-700 hover:bg-gray-300"
+              data-tab="leaderboard"
+            >
+              <i class="fas fa-trophy mr-2"></i
+              ><span class="hidden sm:inline">Leaderboard</span>
+            </button>
+            <button
+              class="tab-btn flex-1 min-w-0 px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105 bg-gray-200 text-gray-700 hover:bg-gray-300"
+              data-tab="settings"
+            >
+              <i class="fas fa-cog mr-2"></i
+              ><span class="hidden sm:inline">Settings</span>
+            </button>
+          </div>
+        </nav>
+
+        <div id="dashboard" class="tab-content animate-fade-in">
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+          >
+            <div
+              class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 animate-scale-in border-l-4 border-indigo-600"
+            >
+              <div class="flex items-center">
+                <div
+                  class="w-12 h-12 bg-indigo-600 rounded-full flex items-center justify-center text-white mr-4"
+                >
+                  <i class="fas fa-users text-xl"></i>
+                </div>
+                <div>
+                  <h3
+                    class="text-3xl font-bold text-gray-900"
+                    id="totalStudents"
+                  >
+                    0
+                  </h3>
+                  <p class="text-gray-600">Total Students</p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 animate-scale-in border-l-4 border-gray-500"
+            >
+              <div class="flex items-center">
+                <div
+                  class="w-12 h-12 bg-gray-500 rounded-full flex items-center justify-center text-white mr-4"
+                >
+                  <i class="fas fa-building text-xl"></i>
+                </div>
+                <div>
+                  <h3
+                    class="text-3xl font-bold text-gray-900"
+                    id="totalDepartments"
+                  >
+                    0
+                  </h3>
+                  <p class="text-gray-600">Departments</p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 animate-scale-in border-l-4 border-indigo-700"
+            >
+              <div class="flex items-center">
+                <div
+                  class="w-12 h-12 bg-indigo-700 rounded-full flex items-center justify-center text-white mr-4"
+                >
+                  <i class="fas fa-check-circle text-xl"></i>
+                </div>
+                <div>
+                  <h3
+                    class="text-3xl font-bold text-gray-900"
+                    id="todayPresent"
+                  >
+                    0
+                  </h3>
+                  <p class="text-gray-600">Present Today</p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 animate-scale-in border-l-4 border-gray-400"
+            >
+              <div class="flex items-center">
+                <div
+                  class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white mr-4"
+                >
+                  <i class="fas fa-times-circle text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="text-3xl font-bold text-gray-900" id="todayAbsent">
+                    0
+                  </h3>
+                  <p class="text-gray-600">Absent Today</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white rounded-lg shadow-lg p-6 animate-slide-in">
+              <h2 class="text-2xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-chart-line mr-2"></i>Attendance Overview
+              </h2>
+              <div class="space-y-4">
+                <div
+                  class="flex justify-between items-center p-3 bg-gray-50 rounded-lg"
+                >
+                  <span class="text-gray-700">Today's Attendance Rate</span>
+                  <span
+                    class="font-bold text-2xl text-indigo-600"
+                    id="attendanceRate"
+                    >0%</span
+                  >
+                </div>
+                <div
+                  class="flex justify-between items-center p-3 bg-gray-50 rounded-lg"
+                >
+                  <span class="text-gray-700">Weekly Average</span>
+                  <span
+                    class="font-bold text-xl text-gray-600"
+                    id="weeklyAverage"
+                    >0%</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-lg p-6 animate-slide-in">
+              <h2 class="text-2xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-clock mr-2"></i>Recent Activity
+              </h2>
+              <div
+                id="recentActivityList"
+                class="space-y-3 max-h-80 overflow-y-auto"
+              >
+                <div class="text-center py-8 text-gray-500">
+                  <i class="fas fa-clock text-4xl mb-3"></i>
+                  <p>No recent activity</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="students" class="tab-content hidden animate-fade-in">
+          <div
+            class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4"
+          >
+            <h2 class="text-3xl font-bold text-gray-900">
+              <i class="fas fa-users mr-3"></i>Student Management
+            </h2>
+            <div class="flex gap-3">
+              <input
+                type="file"
+                id="bulkStudentFile"
+                accept=".csv"
+                class="hidden"
+                onchange="attendanceSystem.handleBulkStudentUpload(this.files[0])"
+              />
+              <button
+                class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-300 hover:scale-105 transform"
+                onclick="document.getElementById('bulkStudentFile').click()"
+              >
+                <i class="fas fa-upload mr-2"></i>Bulk Upload (CSV)
+              </button>
+              <button
+                class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors duration-300 hover:scale-105 transform"
+                onclick="attendanceSystem.showAddStudentModal()"
+              >
+                <i class="fas fa-plus mr-2"></i>Add Student
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <div class="flex flex-col md:flex-row gap-4">
+              <div class="flex-1 relative">
+                <i
+                  class="fas fa-search absolute left-3 top-3 text-gray-400"
+                ></i>
+                <input
+                  type="text"
+                  id="studentSearch"
+                  placeholder="Search by name, ID, or department..."
+                  class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+                />
+              </div>
+              <select
+                id="departmentFilter"
+                class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors min-w-48"
+              >
+                <option value="">All Departments</option>
+              </select>
+              <select
+                id="classFilter"
+                class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors min-w-32"
+              >
+                <option value="">All Classes</option>
+              </select>
+            </div>
+          </div>
+
+          <div
+            id="studentsList"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            <div class="col-span-full text-center py-16 text-gray-500">
+              <i class="fas fa-users text-6xl mb-4"></i>
+              <p class="text-xl mb-4">No students added yet</p>
+              <button
+                class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors"
+                onclick="attendanceSystem.showAddStudentModal()"
+              >
+                Add First Student
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="departments" class="tab-content hidden animate-fade-in">
+          <div
+            class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4"
+          >
+            <h2 class="text-3xl font-bold text-gray-900">
+              <i class="fas fa-building mr-3"></i>Department Management
+            </h2>
+            <button
+              class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors duration-300 hover:scale-105 transform"
+              onclick="attendanceSystem.showAddDepartmentModal()"
+            >
+              <i class="fas fa-plus mr-2"></i>Add Department
+            </button>
+          </div>
+
+          <div
+            id="departmentsList"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            <div class="col-span-full text-center py-16 text-gray-500">
+              <i class="fas fa-building text-6xl mb-4"></i>
+              <p class="text-xl mb-4">No departments added yet</p>
+              <button
+                class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors"
+                onclick="attendanceSystem.showAddDepartmentModal()"
+              >
+                Add First Department
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="attendance" class="tab-content hidden animate-fade-in">
+          <div
+            class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4"
+          >
+            <h2 class="text-3xl font-bold text-gray-900">
+              <i class="fas fa-check-circle mr-3"></i>Mark Attendance
+            </h2>
+            <div class="flex gap-3">
+              <input
+                type="date"
+                id="attendanceDate"
+                class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+                onchange="attendanceSystem.loadAttendanceForDate()"
+              />
+              <button
+                class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors"
+                onclick="attendanceSystem.loadAttendanceForDate()"
+              >
+                <i class="fas fa-calendar mr-2"></i>Load Date
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-3">
+              Filter Students for Attendance
+            </h3>
+            <div class="flex flex-col md:flex-row gap-4">
+              <select
+                id="attendanceDeptFilter"
+                class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors flex-1"
+                onchange="attendanceSystem.loadAttendanceForDate()"
+              >
+                <option value="">All Departments</option>
+              </select>
+              <select
+                id="attendanceSectionFilter"
+                class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors flex-1"
+                onchange="attendanceSystem.loadAttendanceForDate()"
+              >
+                <option value="">All Sections</option>
+              </select>
+            </div>
+          </div>
+          <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <div class="flex flex-wrap gap-3">
+              <button
+                class="bg-gray-700 text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-all duration-300 hover:scale-105"
+                onclick="attendanceSystem.markAllPresent()"
+              >
+                <i class="fas fa-check mr-2"></i>Mark All Present
+              </button>
+              <button
+                class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-all duration-300 hover:scale-105"
+                onclick="attendanceSystem.markAllAbsent()"
+              >
+                <i class="fas fa-times mr-2"></i>Mark All Absent
+              </button>
+              <button
+                class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-all duration-300 hover:scale-105"
+                onclick="attendanceSystem.saveAttendanceWithNotification()"
+              >
+                <i class="fas fa-save mr-2"></i>Save Attendance
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="attendanceList"
+            class="bg-white rounded-lg shadow-lg overflow-hidden"
+          >
+            <div class="text-center py-16 text-gray-500">
+              <i class="fas fa-clipboard-list text-6xl mb-4"></i>
+              <p class="text-xl">No students available for attendance</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="reports" class="tab-content hidden animate-fade-in">
+          <div
+            class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4"
+          >
+            <h2 class="text-3xl font-bold text-gray-900">
+              <i class="fas fa-chart-bar mr-3"></i>Attendance Reports
+            </h2>
+          </div>
+          <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-3">
+              Report Parameters
+            </h3>
+            <div class="flex flex-col md:flex-row gap-3 items-center">
+              <input
+                type="date"
+                id="reportStartDate"
+                class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors flex-1"
+              />
+              <input
+                type="date"
+                id="reportEndDate"
+                class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors flex-1"
+              />
+              <select
+                id="reportDeptFilter"
+                class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors flex-1"
+              >
+                <option value="">All Departments</option>
+              </select>
+              <select
+                id="reportSectionFilter"
+                class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors flex-1"
+              >
+                <option value="">All Sections</option>
+              </select>
+              <button
+                class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-all duration-300 hover:scale-105 w-full md:w-auto mt-4 md:mt-0"
+                onclick="attendanceSystem.generateReport()"
+              >
+                <i class="fas fa-chart-bar mr-2"></i>Generate Report
+              </button>
+            </div>
+          </div>
+          <div id="reportResults" class="bg-white rounded-lg shadow-lg p-8">
+            <div class="text-center py-16 text-gray-500">
+              <i class="fas fa-chart-bar text-6xl mb-4"></i>
+              <p class="text-xl">
+                Generate a report to view attendance statistics
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="leaderboard" class="tab-content hidden animate-fade-in">
+          <h2 class="text-3xl font-bold text-gray-900 mb-6">
+            <i class="fas fa-trophy mr-3"></i>Weekly Attendance Leaderboard
+          </h2>
+
+          <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <div
+              class="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center"
+            >
+              <div>
+                <h3 class="text-xl font-bold mb-1 text-gray-800">
+                  Attendance Threshold:
+                  <span id="displayAttendanceThreshold" class="text-indigo-600"
+                    >75%</span
+                  >
+                </h3>
+                <p class="text-sm text-gray-500">
+                  The leaderboard ranks students by their overall attendance
+                  percentage.
+                </p>
+              </div>
+              <div class="flex flex-col md:flex-row gap-3 w-full md:w-auto">
+                <select
+                  id="leaderboardDeptFilter"
+                  class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors flex-1"
+                  onchange="attendanceSystem.loadLeaderboard()"
+                >
+                  <option value="">All Departments</option>
+                </select>
+                <select
+                  id="leaderboardSectionFilter"
+                  class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors flex-1"
+                  onchange="attendanceSystem.loadLeaderboard()"
+                >
+                  <option value="">All Sections</option>
+                </select>
+                <button
+                  class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors mt-4 md:mt-0"
+                  onclick="attendanceSystem.loadLeaderboard()"
+                >
+                  <i class="fas fa-sync mr-2"></i>Refresh Leaderboard
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="leaderboardList"
+            class="bg-white rounded-lg shadow-lg overflow-hidden"
+          >
+            <div class="text-center py-16 text-gray-500">
+              <i class="fas fa-trophy text-6xl mb-4"></i>
+              <p class="text-xl">Leaderboard data will appear here.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="settings" class="tab-content hidden animate-fade-in">
+          <h2 class="text-3xl font-bold text-gray-900 mb-8">
+            <i class="fas fa-cog mr-3"></i>Settings & Data Management
+          </h2>
+
+          <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-4 border-b pb-2">
+              Institutional Settings (Alerts & Threshold)
+            </h3>
+            <div
+              class="flex flex-col md:flex-row items-start md:items-center gap-4"
+            >
+              <div class="flex-1 w-full">
+                <label
+                  for="attendanceThresholdInput"
+                  class="block text-sm font-medium text-gray-700 mb-2"
+                  >Minimum Required Attendance (%)</label
+                >
+                <input
+                  type="number"
+                  id="attendanceThresholdInput"
+                  min="0"
+                  max="100"
+                  step="1"
+                  class="w-full md:w-40 px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+                  onchange="attendanceSystem.updateAttendanceThreshold(this.value)"
+                />
+              </div>
+              <div class="flex-shrink-0 pt-6 md:pt-0 w-full md:w-auto">
+                <button
+                  class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors w-full md:w-auto"
+                  onclick="attendanceSystem.runAttendanceAlerts()"
+                >
+                  <i class="fas fa-bell mr-2"></i>Run Short Attendance Alerts
+                  (Email only)
+                </button>
+              </div>
+            </div>
+            <p class="text-sm text-gray-500 mt-2">
+              Students or parents falling below this threshold will be flagged.
+              Click the button to check and generate alerts to student and
+              parent email (real time).
+            </p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div
+              class="bg-white rounded-lg shadow-lg p-6 text-center hover:shadow-xl transition-shadow duration-300 animate-scale-in"
+            >
+              <div
+                class="w-16 h-16 bg-indigo-600 rounded-full flex items-center justify-center text-white mx-auto mb-4"
+              >
+                <i class="fas fa-download text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-gray-900 mb-3">Backup Data</h3>
+              <p class="text-gray-600 mb-6">
+                Download all student and attendance data as a JSON file
+              </p>
+              <button
+                class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-all duration-300 hover:scale-105 w-full"
+                onclick="attendanceSystem.backupData()"
+              >
+                <i class="fas fa-download mr-2"></i>Download Backup
+              </button>
+            </div>
+            <div
+              class="bg-white rounded-lg shadow-lg p-6 text-center hover:shadow-xl transition-shadow duration-300 animate-scale-in"
+            >
+              <div
+                class="w-16 h-16 bg-gray-600 rounded-full flex items-center justify-center text-white mx-auto mb-4"
+              >
+                <i class="fas fa-upload text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-gray-900 mb-3">Restore Data</h3>
+              <p class="text-gray-600 mb-6">
+                Upload a previously saved backup file to restore data
+              </p>
+              <input
+                type="file"
+                id="restoreFile"
+                accept=".json"
+                class="hidden"
+                onchange="attendanceSystem.restoreData(this)"
+              />
+              <button
+                class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-all duration-300 hover:scale-105 w-full"
+                onclick="document.getElementById('restoreFile').click()"
+              >
+                <i class="fas fa-upload mr-2"></i>Select Backup File
+              </button>
+            </div>
+            <div
+              class="bg-white rounded-lg shadow-lg p-6 text-center hover:shadow-xl transition-shadow duration-300 animate-scale-in"
+            >
+              <div
+                class="w-16 h-16 bg-gray-500 rounded-full flex items-center justify-center text-white mx-auto mb-4"
+              >
+                <i class="fas fa-trash text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-gray-900 mb-3">
+                Clear All Data
+              </h3>
+              <p class="text-gray-600 mb-6">
+                Permanently delete all student and attendance records
+              </p>
+              <button
+                class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-all duration-300 hover:scale-105 w-full"
+                onclick="attendanceSystem.clearAllData()"
+              >
+                <i class="fas fa-trash mr-2"></i>Clear Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="addStudentModal"
+      class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center animate-fade-in"
+    >
+      <div
+        class="bg-white rounded-lg shadow-2xl p-8 w-full max-w-lg animate-bounce-in"
+      >
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Add New Student</h2>
+        <form id="addStudentForm">
+          <div class="mb-6">
+            <label
+              for="studentName"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Full Name *</label
+            >
+            <input
+              type="text"
+              id="studentName"
+              required
+              placeholder="e.g., John Doe"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+          <div class="mb-6">
+            <label
+              for="studentId"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Student ID *</label
+            >
+            <input
+              type="text"
+              id="studentId"
+              required
+              placeholder="e.g., 2023CSE001"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-4 mb-6">
+            <div>
+              <label
+                for="studentDepartment"
+                class="block text-sm font-medium text-gray-700 mb-2"
+                >Department *</label
+              >
+              <select
+                id="studentDepartment"
+                required
+                class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors bg-white"
+                onchange="attendanceSystem.updateSectionOptions()"
+              >
+                <option value="">Select Department</option>
+              </select>
+            </div>
+            <div>
+              <label
+                for="studentSection"
+                class="block text-sm font-medium text-gray-700 mb-2"
+                >Section *</label
+              >
+              <select
+                id="studentSection"
+                required
+                class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors bg-white"
+              >
+                <option value="">Select Section</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-6">
+            <label
+              for="studentClass"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Class/Course *</label
+            >
+            <input
+              type="text"
+              id="studentClass"
+              required
+              placeholder="e.g., B.Tech 1st Year"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+
+          <h3 class="text-lg font-bold text-gray-900 mb-4 border-t pt-4">
+            Contact Information (For Alerts)
+          </h3>
+          <div class="mb-6">
+            <label
+              for="studentEmail"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Student Email</label
+            >
+            <input
+              type="email"
+              id="studentEmail"
+              placeholder="student@college.edu"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+          <div class="mb-6">
+            <label
+              for="parentEmail"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Parent Email</label
+            >
+            <input
+              type="email"
+              id="parentEmail"
+              placeholder="parent@example.com (for alerts)"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+          <input type="hidden" id="parentPhoneNumber" value="" />
+          <div class="flex gap-3">
+            <button
+              type="button"
+              onclick="attendanceSystem.hideAddStudentModal()"
+              class="flex-1 px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="flex-1 px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+            >
+              Save Student
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div
+      id="addDepartmentModal"
+      class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center animate-fade-in"
+    >
+      <div
+        class="bg-white rounded-lg shadow-2xl p-8 w-full max-w-lg animate-bounce-in"
+      >
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">
+          Add New Department
+        </h2>
+        <form id="addDepartmentForm">
+          <div class="mb-6">
+            <label
+              for="departmentName"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Department Name *</label
+            >
+            <input
+              type="text"
+              id="departmentName"
+              required
+              placeholder="e.g., Computer Science Engineering"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+          <div class="mb-6">
+            <label
+              for="departmentCode"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Department Code *</label
+            >
+            <input
+              type="text"
+              id="departmentCode"
+              required
+              placeholder="e.g., CSE, IT, ME"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+          <div class="mb-6">
+            <label
+              for="departmentHead"
+              class="block text-sm font-medium text-gray-700 mb-2"
+              >Department Head</label
+            >
+            <input
+              type="text"
+              id="departmentHead"
+              placeholder="Head of Department"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-600 focus:outline-none transition-colors"
+            />
+          </div>
+          <div class="flex gap-3">
+            <button
+              type="button"
+              onclick="attendanceSystem.hideAddDepartmentModal()"
+              class="flex-1 px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="flex-1 px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+            >
+              Add Department
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+<div id="notifications" class="fixed top-5 right-5 z-50 space-y-3"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
